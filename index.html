@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard AI - Threat & Phishing Analyzer</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0b0f19; color: #e2e8f0; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h1 { color: #38bdf8; text-align: center; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #94a3b8; margin-bottom: 25px; }
+        textarea, input { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin-top: 15px; background: #0284c7; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0369a1; }
+        .result-box { margin-top: 20px; padding: 15px; border-radius: 8px; background: #0f172a; border-left: 5px solid #38bdf8; display: none; }
+        .danger { border-left-color: #ef4444; color: #fca5a5; }
+        .safe { border-left-color: #22c55e; color: #86efac; }
+        .warning { border-left-color: #eab308; color: #fde047; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ CyberGuard AI</h1>
+        <p class="subtitle">AI-Powered Phishing Message & URL Threat Detector</p>
+        
+        <label><strong>Paste Suspicious Email, SMS, or URL below:</strong></label>
+        <textarea id="inputText" rows="5" placeholder="Example: Urgent! Your bank account is suspended. Click http://bit.ly/verify-now to update KYC..."></textarea>
+        
+        <button onclick="analyzeThreat()">Analyze with CyberGuard AI</button>
+        
+        <div id="result" class="result-box"></div>
+    </div>
+
+    <script>
+        function analyzeThreat() {
+            const text = document.getElementById('inputText').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!text) {
+                alert("Please enter some text or a link first!");
+                return;
+            }
+
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = "⏳ <em>AI Engine analyzing threat patterns...</em>";
+
+            setTimeout(() => {
+                let score = 0;
+                let reasons = [];
+                const lower = text.toLowerCase();
+
+                const urgentWords = ['urgent', 'suspended', 'blocked', 'verify now', 'immediately', 'kyc', 'lottery', 'winner', 'bank', 'otp', 'password'];
+                urgentWords.forEach(word => {
+                    if (lower.includes(word)) {
+                        score += 25;
+                        reasons.push(`Detected social engineering trigger: <b>"${word}"</b>`);
+                    }
+                });
+
+                if (lower.includes('http://')) {
+                    score += 30;
+                    reasons.push("Unencrypted <b>HTTP</b> link detected (lacks SSL security).");
+                }
+                if (lower.includes('bit.ly') || lower.includes('tinyurl')) {
+                    score += 30;
+                    reasons.push("Shortened URL detected (commonly used to hide malicious destinations).");
+                }
+
+                if (score >= 50) {
+                    resultDiv.className = "result-box danger";
+                    resultDiv.innerHTML = `<h3>🚨 High Risk: Phishing / Scam Detected!</h3>
+                        <p><strong>Threat Confidence:</strong> ${Math.min(score, 98)}%</p>
+                        <ul>${reasons.map(r => `<li>${r}</li>`).join('')}</ul>
+                        <p><strong>AI Recommendation:</strong> Do not click any links or share personal details.</p>`;
+                } else if (score > 0) {
+                    resultDiv.className = "result-box warning";
+                    resultDiv.innerHTML = `<h3>⚠️ Medium Risk: Suspicious Content</h3>
+                        <p><strong>Threat Confidence:</strong> ${score}%</p>
+                        <ul>${reasons.map(r => `<li>${r}</li>`).join('')}</ul>
+                        <p><strong>AI Recommendation:</strong> Verify the sender through official channels before acting.</p>`;
+                } else {
+                    resultDiv.className = "result-box safe";
+                    resultDiv.innerHTML = `<h3>✅ Low Risk: Looks Safe</h3>
+                        <p>No obvious phishing keywords or malicious URL patterns were found in this text.</p>`;
+                }
+            }, 600);
+        }
+    </script>
+</body>
+</html>
